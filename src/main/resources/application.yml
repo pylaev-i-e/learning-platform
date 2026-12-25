@@ -1,0 +1,22 @@
+spring:
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+  web:
+    locale: ru_RU
+    locale-resolver: fixed
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-null-for-primitives: true
+      accept-float-as-int: false
+server:
+  port: ${PORT:8080}
+
+springdoc:
+  paths-to-match: /api/**
+  default-produces-media-type: application/json
+  swagger-ui:
+    doc-expansion: none
+    disable-swagger-default-url: true

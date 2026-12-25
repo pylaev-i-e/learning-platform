@@ -1,0 +1,27 @@
+name: Проверка проекта
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Сборка, тесты и Checkstyle
+        run: |
+          echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env
+          docker compose build app
+      - name: Проверка API с PostgreSQL
+        shell: bash
+        run: |
+          docker compose up -d --no-build
+          url=http://127.0.0.1:8080
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors "$url/v3/api-docs" -o /dev/null
+          curl -fsS "$url/api/courses" | jq -e 'type == "array"'
+      - name: Журнал запуска
+        if: failure()
+        run: test ! -f .env || docker compose logs
+      - name: Остановка контейнеров
+        if: always()
+        run: test ! -f .env || docker compose down -v
